@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SinhalaLearn - Master Sinhala Language</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        secondary: '#FF6B6B',
+                        success: '#4ECDC4',
+                        warning: '#FFE66D',
+                        danger: '#FF8E8E'
+                    },
+                    fontFamily: {
+                        sinhala: ['Noto Sans Sinhala', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        .sinhala-text {
+            font-family: 'Noto Sans Sinhala', serif;
+            font-size: 1.5rem;
+            line-height: 1.6;
+        }
+        .lesson-card {
+            transition: all 0.3s ease;
+        }
+        .lesson-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #5D5CDE 0%, #FF6B6B 100%);
+        }
+        .writing-canvas {
+            border: 2px dashed #5D5CDE;
+            border-radius: 12px;
+            background: linear-gradient(45deg, transparent 49%, rgba(93, 92, 222, 0.1) 50%, transparent 51%);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-300">
+    <!-- Dark mode detection -->
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">සි</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">SinhalaLearn</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 bg-warning/20 px-3 py-1 rounded-full">
+                        <span class="text-2xl">🔥</span>
+                        <span class="font-semibold text-gray-800 dark:text-gray-200" id="streak">7</span>
+                    </div>
+                    <div class="flex items-center space-x-2 bg-success/20 px-3 py-1 rounded-full">
+                        <span class="text-2xl">⭐</span>
+                        <span class="font-semibold text-gray-800 dark:text-gray-200" id="xp">1,245</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 py-6">
+        <!-- Progress Overview -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Your Progress</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-primary" id="progress-percent">35%</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Overall Progress</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-success" id="lessons-completed">12</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Lessons Completed</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-secondary" id="words-learned">156</div>
+                    <div class="text-sm text-gray-600 dark:text-gray-400">Words Learned</div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                    <div class="progress-bar h-3 rounded-full" style="width: 35%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm mb-6">
+            <nav class="flex space-x-8 px-6" id="main-nav">
+                <button class="nav-tab py-4 px-2 border-b-2 border-primary text-primary font-medium" data-tab="lessons">
+                    📚 Lessons
+                </button>
+                <button class="nav-tab py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 font-medium" data-tab="practice">
+                    ✏️ Practice
+                </button>
+                <button class="nav-tab py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 font-medium" data-tab="conversation">
+                    💬 Conversation
+                </button>
+                <button class="nav-tab py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 font-medium" data-tab="alphabet">
+                    🔤 Alphabet
+                </button>
+            </nav>
+        </div>
+
+        <!-- Tab Content -->
+        <div id="tab-content">
+            <!-- Lessons Tab -->
+            <div id="lessons-tab" class="tab-pane">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Beginner Lessons -->
+                    <div class="lesson-card bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 cursor-pointer border-l-4 border-primary" onclick="startLesson('greetings')">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-semibold text-gray-900 dark:text-white">Greetings</h3>
+                            <span class="bg-primary text-white px-2 py-1 rounded-full text-xs">Start Here</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Learn basic greetings and introductions</p>
+                        <div class="sinhala-text text-primary">ආයුබෝවන්</div>
+                        <div class="text-xs text-gray-500 mt-1">Ayubowan (Hello)</div>
+                    </div>
+
+                    <div class="lesson-card bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 cursor-pointer border-l-4 border-gray-300 opacity-50">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-semibold text-gray-900 dark:text-white">Family</h3>
+                            <span class="bg-gray-400 text-white px-2 py-1 rounded-full text-xs">🔒 Locked</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Family members and relationships</p>
+                        <div class="sinhala-text text-gray-400">පවුල</div>
+                        <div class="text-xs text-gray-500 mt-1">Pawula (Family)</div>
+                    </div>
+
+                    <div class="lesson-card bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 cursor-pointer border-l-4 border-gray-300 opacity-50">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-semibold text-gray-900 dark:text-white">Food & Dining</h3>
+                            <span class="bg-gray-400 text-white px-2 py-1 rounded-full text-xs">🔒 Locked</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Learn about food and dining</p>
+                        <div class="sinhala-text text-gray-400">කෑම</div>
+                        <div class="text-xs text-gray-500 mt-1">Kaema (Food)</div>
+                    </div>
+
+                    <div class="lesson-card bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 cursor-pointer border-l-4 border-gray-300 opacity-50">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-semibold text-gray-900 dark:text-white">Daily Activities</h3>
+                            <span class="bg-gray-400 text-white px-2 py-1 rounded-full text-xs">🔒 Locked</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Common daily activities and routines</p>
+                        <div class="sinhala-text text-gray-400">දිනපතා</div>
+                        <div class="text-xs text-gray-500 mt-1">Dinapata (Daily)</div>
+                    </div>
+
+                    <div class="lesson-card bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 cursor-pointer border-l-4 border-gray-300 opacity-50">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-semibold text-gray-900 dark:text-white">Travel & Directions</h3>
+                            <span class="bg-gray-400 text-white px-2 py-1 rounded-full text-xs">🔒 Locked</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Getting around and asking for directions</p>
+                        <div class="sinhala-text text-gray-400">ගමන්</div>
+                        <div class="text-xs text-gray-500 mt-1">Gaman (Travel)</div>
+                    </div>
+
+                    <div class="lesson-card bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 cursor-pointer border-l-4 border-gray-300 opacity-50">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-semibold text-gray-900 dark:text-white">Work & Study</h3>
+                            <span class="bg-gray-400 text-white px-2 py-1 rounded-full text-xs">🔒 Locked</span>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Professional and educational vocabulary</p>
+                        <div class="sinhala-text text-gray-400">වැඩ</div>
+                        <div class="text-xs text-gray-500 mt-1">Wada (Work)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Practice Tab -->
+            <div id="practice-tab" class="tab-pane hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-4">🎤 Pronunciation Practice</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Practice saying these words correctly:</p>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                                <div>
+                                    <div class="sinhala-text text-primary">ආයුබෝවන්</div>
+                                    <div class="text-xs text-gray-500">Ayubowan (Hello)</div>
+                                </div>
+                                <button class="bg-primary text-white px-3 py-1 rounded-full text-sm" onclick="playAudio('ආයුබෝවන්')">
+                                    🔊 Play
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded">
+                                <div>
+                                    <div class="sinhala-text text-primary">ස්තූතියි</div>
+                                    <div class="text-xs text-gray-500">Sthuuthi (Thank you)</div>
+                                </div>
+                                <button class="bg-primary text-white px-3 py-1 rounded-full text-sm" onclick="playAudio('ස්තූතියි')">
+                                    🔊 Play
+                                </button>
+                            </div>
+                        </div>
+                        <button class="w-full mt-4 bg-secondary text-white py-2 rounded-lg font-medium" onclick="startPronunciationTest()">
+                            Start Recording Practice
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-4">✏️ Writing Practice</h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Trace these Sinhala letters:</p>
+                        <div class="writing-canvas h-32 mb-4 flex items-center justify-center">
+                            <div class="sinhala-text text-6xl text-gray-300">අ</div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="flex-1 bg-primary text-white py-2 rounded-lg font-medium">Practice "අ"</button>
+                            <button class="flex-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 py-2 rounded-lg font-medium">Next Letter</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conversation Tab -->
+            <div id="conversation-tab" class="tab-pane hidden">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-4">💬 AI Conversation Tutor</h3>
+                    <div class="h-64 overflow-y-auto bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-4" id="chat-messages">
+                        <div class="flex items-start space-x-3 mb-4">
+                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm font-bold">AI</div>
+                            <div class="bg-white dark:bg-gray-600 rounded-lg p-3 max-w-xs">
+                                <div class="sinhala-text text-primary mb-1">ආයුබෝවන්!</div>
+                                <div class="text-sm text-gray-600 dark:text-gray-400">Hello! Let's practice some basic conversation.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="text" id="chat-input" placeholder="Type in Sinhala or English..." class="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-base">
+                        <button class="bg-primary text-white px-6 py-2 rounded-lg font-medium" onclick="sendChatMessage()">Send</button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Try typing: "Hello" or "My name is..." or any basic greeting!</p>
+                </div>
+            </div>
+
+            <!-- Alphabet Tab -->
+            <div id="alphabet-tab" class="tab-pane hidden">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-4">🔤 Sinhala Alphabet</h3>
+                    <div class="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4">
+                        <!-- Vowels -->
+                        <div class="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-blue-600 dark:text-blue-400">අ</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">a</div>
+                        </div>
+                        <div class="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-blue-600 dark:text-blue-400">ආ</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">aa</div>
+                        </div>
+                        <div class="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-blue-600 dark:text-blue-400">ඇ</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">ae</div>
+                        </div>
+                        <div class="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-blue-600 dark:text-blue-400">ඈ</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">aae</div>
+                        </div>
+                        <div class="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-blue-600 dark:text-blue-400">ඉ</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">i</div>
+                        </div>
+                        <div class="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-blue-600 dark:text-blue-400">ඊ</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">ii</div>
+                        </div>
+                        <div class="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-blue-600 dark:text-blue-400">උ</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">u</div>
+                        </div>
+                        <div class="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-blue-600 dark:text-blue-400">ඌ</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">uu</div>
+                        </div>
+                        <!-- Consonants -->
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ක</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">ka</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ග</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">ga</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ච</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">cha</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ජ</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">ja</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ත</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">ta</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ද</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">da</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">න</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">na</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ප</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">pa</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">බ</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">ba</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ම</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">ma</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ය</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">ya</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ර</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">ra</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ල</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">la</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ව</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">va</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">ස</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">sa</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                            <div class="sinhala-text text-2xl text-green-600 dark:text-green-400">හ</div>
+                            <div class="text-xs text-gray-600 dark:text-gray-400 mt-1">ha</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lesson Modal -->
+        <div id="lesson-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg max-w-2xl w-full mx-4 max-h-screen overflow-y-auto">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white" id="lesson-title">Lesson: Greetings</h2>
+                        <button onclick="closeLessonModal()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="lesson-content">
+                        <!-- Dynamic lesson content will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Modal -->
+        <div id="loading-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 max-w-sm w-full mx-4">
+                <div class="text-center">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                    <p class="text-gray-700 dark:text-gray-300">Generating audio...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // App data
+        let userData = {
+            streak: 0,
+            xp: 0,
+            progressPercent: 0,
+            lessonsCompleted: 0,
+            wordsLearned: 0
+        };
+
+        let lessons = {
+            greetings: {
+                title: "Greetings & Introductions",
+                vocabulary: [
+                    { sinhala: "ආයුබෝවන්", pronunciation: "Ayubowan", english: "Hello/Goodbye" },
+                    { sinhala: "ස්තූතියි", pronunciation: "Sthuuthi", english: "Thank you" },
+                    { sinhala: "සමාවන්න", pronunciation: "Samavanna", english: "Sorry/Excuse me" },
+                    { sinhala: "මගේ නම", pronunciation: "Mage nama", english: "My name" },
+                    { sinhala: "ඔයාගේ නම මොකද්ද?", pronunciation: "Oyage nama mokadda?", english: "What's your name?" },
+                    { sinhala: "මට සතුටුයි", pronunciation: "Mata sathutuyi", english: "I'm happy/pleased" }
+                ],
+                exercises: [
+                    {
+                        type: "translate",
+                        question: "How do you say 'Hello' in Sinhala?",
+                        options: ["ආයුබෝවන්", "ස්තූතියි", "සමාවන්න", "ගුණායන්"],
+                        correct: 0
+                    },
+                    {
+                        type: "audio",
+                        question: "Listen and select the correct meaning:",
+                        audio: "ස්තූතියි",
+                        options: ["Hello", "Thank you", "Sorry", "Goodbye"],
+                        correct: 1
+                    }
+                ]
+            },
+            family: {
+                title: "Family & Relationships",
+                vocabulary: [
+                    { sinhala: "පවුල", pronunciation: "Pawula", english: "Family" },
+                    { sinhala: "අම්මා", pronunciation: "Amma", english: "Mother" },
+                    { sinhala: "තාත්තා", pronunciation: "Thaththa", english: "Father" },
+                    { sinhala: "අක්කා", pronunciation: "Akka", english: "Elder sister" },
+                    { sinhala: "අයියා", pronunciation: "Aiyya", english: "Elder brother" },
+                    { sinhala: "නංගි", pronunciation: "Nangi", english: "Younger sister" },
+                    { sinhala: "මල්ලි", pronunciation: "Malli", english: "Younger brother" }
+                ],
+                exercises: [
+                    {
+                        type: "translate",
+                        question: "How do you say 'Mother' in Sinhala?",
+                        options: ["අම්මා", "තාත්තා", "අක්කා", "නංගි"],
+                        correct: 0
+                    }
+                ]
+            }
+        };
+
+        // Tab navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                // Remove active class from all tabs
+                document.querySelectorAll('.nav-tab').forEach(t => {
+                    t.classList.remove('border-primary', 'text-primary');
+                    t.classList.add('border-transparent', 'text-gray-500');
+                });
+                
+                // Add active class to clicked tab
+                e.target.classList.add('border-primary', 'text-primary');
+                e.target.classList.remove('border-transparent', 'text-gray-500');
+                
+                // Hide all tab panes
+                document.querySelectorAll('.tab-pane').forEach(pane => {
+                    pane.classList.add('hidden');
+                });
+                
+                // Show selected tab pane
+                const tabId = e.target.dataset.tab + '-tab';
+                document.getElementById(tabId).classList.remove('hidden');
+            });
+        });
+
+        // Lesson functions
+        function startLesson(lessonKey) {
+            const lesson = lessons[lessonKey];
+            if (!lesson) return;
+            
+            document.getElementById('lesson-title').textContent = `Lesson: ${lesson.title}`;
+            
+            let content = '<div class="space-y-6">';
+            
+            // Vocabulary section
+            content += '<div><h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">📚 Vocabulary</h3>';
+            content += '<div class="space-y-3">';
+            
+            lesson.vocabulary.forEach((word, index) => {
+                content += `
+                    <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div class="flex-1">
+                            <div class="sinhala-text text-primary text-xl mb-1">${word.sinhala}</div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">${word.pronunciation}</div>
+                            <div class="text-sm font-medium text-gray-900 dark:text-white">${word.english}</div>
+                        </div>
+                        <button class="bg-primary text-white px-3 py-2 rounded-lg text-sm" onclick="playAudio('${word.sinhala}')">
+                            🔊 Play
+                        </button>
+                    </div>
+                `;
+            });
+            
+            content += '</div></div>';
+            
+            // Exercise section
+            if (lesson.exercises && lesson.exercises.length > 0) {
+                content += '<div><h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-3">✏️ Practice</h3>';
+                content += '<div id="exercise-container">';
+                content += generateExercise(lesson.exercises[0], 0, lessonKey);
+                content += '</div></div>';
+            }
+            
+            content += `
+                <div class="flex justify-between">
+                    <button onclick="closeLessonModal()" class="px-6 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-medium">
+                        Close
+                    </button>
+                    <button onclick="completeLessonStep('${lessonKey}')" class="px-6 py-2 bg-success text-white rounded-lg font-medium">
+                        Complete Lesson
+                    </button>
+                </div>
+            `;
+            
+            content += '</div>';
+            
+            document.getElementById('lesson-content').innerHTML = content;
+            document.getElementById('lesson-modal').classList.remove('hidden');
+        }
+
+        function generateExercise(exercise, index, lessonKey) {
+            let content = `<div class="exercise bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg p-4">`;
+            content += `<p class="font-medium text-gray-900 dark:text-white mb-4">${exercise.question}</p>`;
+            
+            if (exercise.type === 'audio') {
+                content += `<div class="mb-4">
+                    <button class="bg-primary text-white px-4 py-2 rounded-lg" onclick="playAudio('${exercise.audio}')">
+                        🔊 Play Audio
+                    </button>
+                </div>`;
+            }
+            
+            content += '<div class="space-y-2">';
+            exercise.options.forEach((option, optionIndex) => {
+                content += `
+                    <button class="w-full text-left p-3 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 exercise-option" 
+                            onclick="selectAnswer(${optionIndex}, ${exercise.correct}, '${lessonKey}', ${index})">
+                        ${option}
+                    </button>
+                `;
+            });
+            content += '</div></div>';
+            
+            return content;
+        }
+
+        function selectAnswer(selected, correct, lessonKey, exerciseIndex) {
+            const options = document.querySelectorAll('.exercise-option');
+            options.forEach((option, index) => {
+                if (index === correct) {
+                    option.classList.add('bg-success', 'text-white', 'border-success');
+                } else if (index === selected && selected !== correct) {
+                    option.classList.add('bg-danger', 'text-white', 'border-danger');
+                }
+                option.disabled = true;
+            });
+            
+            // Update XP
+            if (selected === correct) {
+                userData.xp += 10;
+                updateUI();
+                showCustomDialog("Correct! +10 XP", "success");
+            } else {
+                showCustomDialog("Try again! The correct answer is highlighted.", "error");
+            }
+        }
+
+        function completeLessonStep(lessonKey) {
+            userData.xp += 50;
+            userData.lessonsCompleted += 1;
+            userData.wordsLearned += lessons[lessonKey].vocabulary.length;
+            userData.progressPercent = Math.min(100, userData.progressPercent + 5);
+            updateUI();
+            closeLessonModal();
+            showCustomDialog("Lesson completed! +50 XP", "success");
+        }
+
+        function closeLessonModal() {
+            document.getElementById('lesson-modal').classList.add('hidden');
+        }
+
+        // Audio functionality
+        async function playAudio(text) {
+            try {
+                document.getElementById('loading-modal').classList.remove('hidden');
+                
+                await window.Poe.sendUserMessage(
+                    `@ElevenLabs-v2.5-Turbo ${text} --language si`,
+                    {
+                        handler: "audio-handler",
+                        stream: false,
+                        openChat: false
+                    }
+                );
+            } catch (error) {
+                document.getElementById('loading-modal').classList.add('hidden');
+                showCustomDialog("Sorry, audio playback is not available right now.", "error");
+            }
+        }
+
+        // Register audio handler
+        if (window.Poe && window.Poe.registerHandler) {
+            window.Poe.registerHandler("audio-handler", (result) => {
+                document.getElementById('loading-modal').classList.add('hidden');
+                
+                const msg = result.responses[0];
+                
+                if (msg.status === "error") {
+                    showCustomDialog("Audio generation failed: " + msg.statusText, "error");
+                } else if (msg.status === "complete") {
+                    if (msg.attachments && msg.attachments.length > 0) {
+                        const audioAttachment = msg.attachments[0];
+                        const audio = new Audio(audioAttachment.url);
+                        audio.play().catch(e => {
+                            showCustomDialog("Could not play audio. Please try again.", "error");
+                        });
+                    } else {
+                        showCustomDialog("No audio was generated.", "error");
+                    }
+                }
+            });
+        }
+
+        // Pronunciation test
+        function startPronunciationTest() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                const recognition = new SpeechRecognition();
+                
+                recognition.lang = 'si-LK';
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                
+                recognition.onstart = function() {
+                    showCustomDialog("Listening... Say 'ආයුබෝවන්'", "info");
+                };
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    showCustomDialog(`You said: ${transcript}`, "info");
+                };
+                
+                recognition.onerror = function(event) {
+                    showCustomDialog("Speech recognition error. Please try again.", "error");
+                };
+                
+                recognition.start();
+            } else {
+                showCustomDialog("Speech recognition not supported in this browser.", "error");
+            }
+        }
+
+        // Chat functionality
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            // Add user message to chat
+            addChatMessage(message, 'user');
+            input.value = '';
+            
+            // Send to AI for response
+            if (window.Poe && window.Poe.sendUserMessage) {
+                window.Poe.sendUserMessage(
+                    `@Claude-Sonnet-4 You are a Sinhala language tutor. The user said: "${message}". Respond in both Sinhala and English to help them learn. Keep it simple and encourage them. If they wrote in English, teach them how to say it in Sinhala. If they wrote in Sinhala, correct any mistakes and praise them.`,
+                    {
+                        handler: "chat-handler",
+                        stream: true,
+                        openChat: false
+                    }
+                );
+            } else {
+                // Fallback response
+                setTimeout(() => {
+                    addChatMessage("ස්තූතියි! (Thank you!) That's great practice. Keep it up!", 'ai');
+                }, 1000);
+            }
+        }
+
+        // Register chat handler
+        if (window.Poe && window.Poe.registerHandler) {
+            window.Poe.registerHandler("chat-handler", (result) => {
+                const msg = result.responses[0];
+                
+                if (msg.status === "error") {
+                    addChatMessage("Sorry, I can't respond right now. Please try again later.", 'ai');
+                } else if (msg.status === "incomplete" || msg.status === "complete") {
+                    updateLastAIMessage(msg.content);
+                }
+            });
+        }
+
+        function addChatMessage(message, sender) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex items-start space-x-3 mb-4';
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="flex-1"></div>
+                    <div class="bg-primary text-white rounded-lg p-3 max-w-xs">
+                        ${message}
+                    </div>
+                    <div class="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center text-white text-sm font-bold">U</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm font-bold">AI</div>
+                    <div class="bg-white dark:bg-gray-600 rounded-lg p-3 max-w-xs ai-message">
+                        ${message}
+                    </div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function updateLastAIMessage(content) {
+            const lastAIMessage = document.querySelector('.ai-message:last-of-type');
+            if (lastAIMessage) {
+                lastAIMessage.innerHTML = content.replace(/\n/g, '<br>');
+            } else {
+                addChatMessage(content, 'ai');
+            }
+            
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Custom dialog function
+        function showCustomDialog(message, type = "info") {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            
+            let bgColor = 'bg-blue-500';
+            if (type === 'success') bgColor = 'bg-green-500';
+            if (type === 'error') bgColor = 'bg-red-500';
+            if (type === 'warning') bgColor = 'bg-yellow-500';
+            
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg max-w-sm w-full mx-4">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-6 h-6 ${bgColor} rounded-full flex items-center justify-center text-white text-sm">
+                            ${type === 'success' ? '✓' : type === 'error' ? '✗' : 'i'}
+                        </div>
+                        <p class="text-gray-700 dark:text-gray-300">${message}</p>
+                    </div>
+                    <button class="w-full px-4 py-2 bg-primary text-white rounded-lg" onclick="this.closest('.fixed').remove()">
+                        OK
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                if (modal.parentNode) {
+                    modal.remove();
+                }
+            }, 3000);
+        }
+
+        // Update UI with latest data
+        function updateUI() {
+            document.getElementById('streak').textContent = userData.streak;
+            document.getElementById('xp').textContent = userData.xp.toLocaleString();
+            document.getElementById('progress-percent').textContent = userData.progressPercent + '%';
+            document.getElementById('lessons-completed').textContent = userData.lessonsCompleted;
+            document.getElementById('words-learned').textContent = userData.wordsLearned;
+            
+            // Update progress bar
+            document.querySelector('.progress-bar').style.width = userData.progressPercent + '%';
+        }
+
+        // Enter key support for chat
+        document.getElementById('chat-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        });
+
+        // Initialize app
+        updateUI();
+    </script>
+</body>
+</html>
